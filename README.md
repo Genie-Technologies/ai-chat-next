@@ -41,7 +41,7 @@ The app should be up and running at http://localhost:3000.
 Login is handled by [Auth0](https://auth0.com), a hosted authentication service, through the [`@auth0/nextjs-auth0`](https://github.com/auth0/nextjs-auth0) SDK. If you have not used Auth0 before, follow these steps. The free tier is enough for development.
 
 1. Sign up or log in at [manage.auth0.com](https://manage.auth0.com).
-2. Go to **Applications > Applications > Create Application**, name it, choose **Regular Web Applications**, and click **Create**.
+2. Go to **Applications > Applications > Create Application**, name it, choose **Regular Web Applications**, and click **Create**. Do not choose **Single Page Application**. The SDK needs a Client Secret, and SPAs don't have one, so login will fail.
 3. Open the application's **Settings** tab and copy these values:
    - **Domain** (for example `dev-abc123.us.auth0.com`)
    - **Client ID**
@@ -50,7 +50,7 @@ Login is handled by [Auth0](https://auth0.com), a hosted authentication service,
    - **Allowed Callback URLs:** `http://localhost:3000/api/auth/callback`
    - **Allowed Logout URLs:** `http://localhost:3000`
 
-   When you deploy, add your production URLs to both fields as well.
+   When you deploy, add your production URLs to both fields as well. Separate multiple URLs with commas, with no spaces, for example `http://localhost:3000/api/auth/callback,https://your-site.com/api/auth/callback`.
 5. Generate a random session secret. This value does not come from Auth0. The SDK uses it to encrypt the session cookie:
 
    ```bash
