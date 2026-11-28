@@ -1,141 +1,245 @@
-/* eslint-disable react/no-unescaped-entities */
 import React from "react";
 import Box from "@mui/material/Box";
-import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import Button from "@mui/material/Button";
-import useMediaQuery from "@mui/material/useMediaQuery";
-import { useTheme } from "@mui/material/styles";
-import Link from "next/link";
+import { LandingSection, landingColors } from "../../landingStyles";
+
+const problems = [
+  {
+    title: "The decision is buried",
+    body: "The plan is hundreds of messages up. The part that mattered is one line.",
+  },
+  {
+    title: "A generic chatbot was not there",
+    body: "It can draft a reply. It cannot tell you what you already agreed.",
+  },
+  {
+    title: "Memory edits the chat",
+    body: "You answer the version you remember, and miss what they actually said.",
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Talk in the thread",
+    body: "Messages stay live over websockets, so the history you ask about is the history you just had.",
+  },
+  {
+    number: "02",
+    title: "Ask anything",
+    body: "Embeddings and similarity search pull the moments that match the question.",
+  },
+  {
+    number: "03",
+    title: "Get the answer",
+    body: "You get the answer, plus a suggested reply written from that history.",
+  },
+];
+
+const outcomes = [
+  {
+    id: undefined,
+    title: "Ask your history",
+    body: "“What did we actually decide?” answered from the thread.",
+  },
+  {
+    id: "suggestions",
+    title: "Suggested replies",
+    body: "The next message based on this chat, not a blank-model guess.",
+  },
+  {
+    id: undefined,
+    title: "Find the moment",
+    body: "The lines that match the question, without scrolling.",
+  },
+  {
+    id: undefined,
+    title: "Stay current",
+    body: "New messages are part of the next answer.",
+  },
+];
+
+const sectionTitleSx = {
+  fontFamily: landingColors.serif,
+  fontWeight: 500,
+  fontSize: { xs: "2.1rem", md: "2.75rem" },
+  lineHeight: 1.1,
+  letterSpacing: "-0.03em",
+  color: landingColors.ink,
+};
 
 const Customization = (): JSX.Element => {
-  const theme = useTheme();
-  const isMd = useMediaQuery(theme.breakpoints.up("md"), {
-    defaultMatches: true,
-  });
-
   return (
     <Box>
-      <Box marginBottom={4}>
-        <Typography
-          sx={{
-            textTransform: "uppercase",
-            fontWeight: "medium",
-          }}
-          gutterBottom
-          color={"primary"}
-          align={"center"}
-        >
-          EXPERIENCE THE
-        </Typography>
-        <Typography
-          variant="h4"
-          align={"center"}
-          data-aos={"fade-up"}
-          gutterBottom
-          sx={{
-            fontWeight: 700,
-          }}
-          color={"primary"}
-        >
-          Future of Messaging
-        </Typography>
-        <Typography
-          variant="h6"
-          align={"center"}
-          color={"text.primary"}
-          data-aos={"fade-up"}
-        >
-          We aim to provide the best messaging experience for you with the help
-          of the latest technologies and a personal human touch.
+      <LandingSection sx={{ pb: { xs: 8, md: 11 } }}>
+        <Typography component="h2" sx={{ ...sectionTitleSx, mb: 4, maxWidth: 640 }}>
+          Rereading the thread is the slow part.
         </Typography>
         <Box
-          display={
-            process.env.CHAT_FEATURE_ENABLED === "true" ? "flex" : "none"
-          }
-          flexDirection={{ xs: "column", sm: "row" }}
-          alignItems={{ xs: "stretched", sm: "flex-start" }}
-          justifyContent={"center"}
-          marginTop={2}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr 1fr" },
+            gap: 2,
+          }}
         >
-          <Button
-            variant="contained"
-            color="primary"
-            size="large"
-            fullWidth={isMd ? false : true}
-            sx={{
-              display:
-                process.env.CHAT_FEATURE_ENABLED === "true" ? "flex" : "none",
-            }}
-          >
-            <Link
-              href="/chat"
-              style={{
-                textDecoration: "none",
-                color: theme.palette.text.primary,
+          {problems.map((problem) => (
+            <Box
+              key={problem.title}
+              sx={{
+                p: 3,
+                borderRadius: "20px",
+                bgcolor: landingColors.white,
+                border: `1px solid ${landingColors.line}`,
               }}
             >
-              Try now
-            </Link>
-          </Button>
+              <Typography
+                component="h3"
+                sx={{
+                  mb: 1,
+                  fontFamily: landingColors.sans,
+                  fontSize: "1.05rem",
+                  fontWeight: 700,
+                  letterSpacing: "-0.02em",
+                  color: landingColors.ink,
+                }}
+              >
+                {problem.title}
+              </Typography>
+              <Typography
+                component="p"
+                sx={{
+                  fontFamily: landingColors.sans,
+                  fontSize: "0.98rem",
+                  lineHeight: 1.5,
+                  color: landingColors.muted,
+                }}
+              >
+                {problem.body}
+              </Typography>
+            </Box>
+          ))}
         </Box>
-      </Box>
-      <Grid
-        container
-        spacing={isMd ? 4 : 2}
-        sx={{
-          display:
-            process.env.CHAT_FEATURE_ENABLED === "true" ? "flex" : "none",
-        }}
-      >
-        <Grid item xs={12} sm={6} data-aos={"fade-up"}>
-          <Grid container alignItems="center">
+      </LandingSection>
+
+      <LandingSection id="how-it-works" sx={{ pb: { xs: 8, md: 11 } }}>
+        <Typography component="h2" sx={{ ...sectionTitleSx, mb: 1 }}>
+          Ask once. Get the moment that mattered.
+        </Typography>
+        <Typography
+          component="p"
+          sx={{
+            mb: 4,
+            maxWidth: 560,
+            fontFamily: landingColors.sans,
+            fontSize: "1.05rem",
+            lineHeight: 1.5,
+            color: landingColors.muted,
+          }}
+        >
+          Three steps. No scrolling back through the thread.
+        </Typography>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr 1fr" },
+            gap: 2,
+          }}
+        >
+          {steps.map((step) => (
+            <Box key={step.number} sx={{ p: { xs: 0.5, md: 1 } }}>
+              <Typography
+                component="p"
+                sx={{
+                  mb: 1.5,
+                  fontFamily: landingColors.serif,
+                  fontSize: "1.75rem",
+                  fontStyle: "italic",
+                  color: landingColors.ink,
+                }}
+              >
+                {step.number}
+              </Typography>
+              <Typography
+                component="h3"
+                sx={{
+                  mb: 1,
+                  fontFamily: landingColors.sans,
+                  fontSize: "1.15rem",
+                  fontWeight: 700,
+                  letterSpacing: "-0.02em",
+                  color: landingColors.ink,
+                }}
+              >
+                {step.title}
+              </Typography>
+              <Typography
+                component="p"
+                sx={{
+                  fontFamily: landingColors.sans,
+                  fontSize: "0.98rem",
+                  lineHeight: 1.55,
+                  color: landingColors.muted,
+                }}
+              >
+                {step.body}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+      </LandingSection>
+
+      <LandingSection sx={{ pb: { xs: 8, md: 12 } }}>
+        <Typography component="h2" sx={{ ...sectionTitleSx, mb: 4 }}>
+          What you walk away with
+        </Typography>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+            gap: 2,
+          }}
+        >
+          {outcomes.map((outcome) => (
             <Box
-              component={"img"}
-              loading="lazy"
-              height={1}
-              width={1}
-              src=
-                "/imgs/chat_thread_landing.png"
-              alt="..."
-              boxShadow={3}
-              borderRadius={2}
-              maxWidth={600}
+              key={outcome.title}
+              id={outcome.id}
               sx={{
-                filter:
-                  theme.palette.mode === "dark" ? "brightness(0.7)" : "none",
+                p: { xs: 2.5, md: 3.5 },
+                minHeight: { md: 180 },
+                borderRadius: "24px",
+                bgcolor: landingColors.card,
+                scrollMarginTop: "96px",
               }}
-            />
-          </Grid>
-        </Grid>
-        <Grid item xs={12} sm={6} data-aos={"fade-up"}>
-          <Grid
-            container
-            alignItems="center"
-            sx={{
-              marginTop: { xs: 0, md: "40%" },
-            }}
-          >
-            <Box
-              component={"img"}
-              loading="lazy"
-              height={1}
-              width={1}
-              src={
-                "/imgs/ai_chat_landing.png"
-              }
-              alt="..."
-              boxShadow={3}
-              borderRadius={2}
-              maxWidth={600}
-              sx={{
-                filter:
-                  theme.palette.mode === "dark" ? "brightness(0.7)" : "none",
-              }}
-            />
-          </Grid>
-        </Grid>
-      </Grid>
+            >
+              <Typography
+                component="h3"
+                sx={{
+                  mb: 1,
+                  fontFamily: landingColors.sans,
+                  fontSize: "1.2rem",
+                  fontWeight: 700,
+                  letterSpacing: "-0.02em",
+                  color: landingColors.ink,
+                }}
+              >
+                {outcome.title}
+              </Typography>
+              <Typography
+                component="p"
+                sx={{
+                  maxWidth: 420,
+                  fontFamily: landingColors.sans,
+                  fontSize: "1rem",
+                  lineHeight: 1.5,
+                  color: landingColors.muted,
+                }}
+              >
+                {outcome.body}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+      </LandingSection>
     </Box>
   );
 };

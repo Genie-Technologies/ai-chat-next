@@ -1,195 +1,284 @@
+"use client";
+
 import React, { useState } from "react";
-import { useTheme } from "@mui/material/styles";
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardActions from "@mui/material/CardActions";
-import CardContent from "@mui/material/CardContent";
-import Divider from "@mui/material/Divider";
-import Grid from "@mui/material/Grid";
-import ListItem from "@mui/material/ListItem";
-import ListItemAvatar from "@mui/material/ListItemAvatar";
-import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import Accordion from "@mui/material/Accordion";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import Link from "next/link";
+import { useUser } from "@auth0/nextjs-auth0/client";
+import { useOpenSignup } from "../../SignupDialogContext";
+import {
+  LandingSection,
+  headlineSx,
+  landingColors,
+  pillButtonSx,
+} from "../../landingStyles";
 
-import SignUpForm from "../../../../Signup/Signup";
-import Dialog from "../../../../GeneralDialog/Dialog";
+const included = [
+  "Unlimited questions on your threads",
+  "Suggested replies written from that history",
+  "Search that finds the matching lines",
+];
 
-import { featuresForPricing } from "../../../../utils";
-
-import styles from "../../../../../styles/Pricings.module.scss";
+const faqs = [
+  {
+    question: "Is this just ChatGPT?",
+    answer:
+      "No. A general chatbot answers from its training. ResponAi answers from the messages in the thread you ask about. Embeddings and similarity search find the lines that match the question.",
+  },
+  {
+    question: "Does it answer from the internet or my messages?",
+    answer:
+      "It answers from your messages. Similarity search pulls the parts of the thread that match the question, and the reply is written from those.",
+  },
+  {
+    question: "How are suggestions different?",
+    answer:
+      "A suggestion is drafted from what this conversation already said, so it follows the thread instead of guessing from a blank prompt.",
+  },
+  {
+    question: "Do I have to reread the thread?",
+    answer:
+      "No. Ask the question. You do not scroll the thread to find the moment.",
+  },
+  {
+    question: "What happens to my messages?",
+    answer:
+      "ResponAi uses the messages in a thread to answer questions about that thread and to suggest a reply. The privacy policy is at responai.com/privacy-policy.",
+  },
+];
 
 const Pricing = (): JSX.Element => {
-  const theme = useTheme();
-  const isMd = useMediaQuery(theme.breakpoints.up("md"), {
-    defaultMatches: true,
-  });
+  const openSignup = useOpenSignup();
+  const { user } = useUser();
+  const [expanded, setExpanded] = useState<string | false>(false);
 
-  const [signUpDialogOpen, setSignUpDialogOpen] = useState(false);
-
-  const openSignUpModal = () => {
-    setSignUpDialogOpen(true);
-  };
+  const startButton = () =>
+    user ? (
+      <Button component={Link} href="/chat" sx={pillButtonSx}>
+        Open chat
+      </Button>
+    ) : (
+      <Button onClick={openSignup} sx={pillButtonSx}>
+        Get started
+      </Button>
+    );
 
   return (
     <Box>
-      <Box marginBottom={4}>
-        <Typography
+      <LandingSection id="pricing" sx={{ pb: { xs: 8, md: 12 } }}>
+        <Box
           sx={{
-            textTransform: "uppercase",
-            fontWeight: "medium",
-          }}
-          gutterBottom
-          color={"secondary"}
-          align={"center"}
-        >
-          Pricing
-        </Typography>
-        <Typography
-          variant="h4"
-          align={"center"}
-          data-aos={"fade-up"}
-          gutterBottom
-          sx={{
-            fontWeight: 700,
-            marginTop: theme.spacing(1),
+            px: { xs: 2.5, md: 6 },
+            py: { xs: 4, md: 7 },
+            borderRadius: { xs: "24px", md: "32px" },
+            bgcolor: landingColors.white,
+            border: `1px solid ${landingColors.line}`,
+            textAlign: "center",
           }}
         >
-          Free!
-        </Typography>
-        <Typography
-          variant="h6"
-          align={"center"}
-          color={"text.primary"}
-          data-aos={"fade-up"}
-        >
-          (For a Limited Time)
-        </Typography>
-      </Box>
-      <Grid container spacing={isMd ? 0 : 2} justifyContent="center">
-        <Grid container item xs={12} md={6}>
-          <Card
-            data-aos={isMd ? "fade-right" : "fade-up"}
+          <Typography
+            component="p"
             sx={{
-              boxShadow: 0,
+              mb: 1.5,
+              fontFamily: landingColors.sans,
+              fontSize: "0.8rem",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: landingColors.muted,
             }}
-            className={styles.pricingCard}
           >
-            <CardContent sx={{ padding: { sm: 4 } }}>
-              <Box marginBottom={4}>
-                <Typography
-                  fontWeight={600}
-                  variant={"h2"}
-                  align={"center"}
-                  gutterBottom
-                >
-                  $0
-                </Typography>
-              </Box>
-              <Grid container spacing={1}>
-                {featuresForPricing.map((item, i) => (
-                  <Grid item xs={12} sm={6} key={i}>
-                    <Box
-                      component={ListItem}
-                      disableGutters
-                      width={"auto"}
-                      padding={0}
-                    >
-                      <Box
-                        component={ListItemAvatar}
-                        minWidth={"auto !important"}
-                        marginRight={2}
-                      >
-                        <Box
-                          component={Avatar}
-                          bgcolor={theme.palette.warning.main}
-                          width={20}
-                          height={20}
-                        >
-                          <svg
-                            width={12}
-                            height={12}
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </Box>
-                      </Box>
-                      <ListItemText primary={item} color="white" />
-                    </Box>
-                  </Grid>
-                ))}
-              </Grid>
-            </CardContent>
-            <Divider />
-            <CardActions sx={{ justifyContent: "center" }}>
-              <Button
-                size={"large"}
-                variant={"contained"}
-                color={"secondary"}
-                onClick={() => setSignUpDialogOpen(true)}
-              >
-                GET STARTED
-              </Button>
-            </CardActions>
-          </Card>
-        </Grid>
-        <Dialog
-          open={signUpDialogOpen}
-          handleClose={() => setSignUpDialogOpen(false)}
-          showActions={false}
-        >
-          <SignUpForm />
-        </Dialog>
-        {/* <Grid item container xs={12} md={6} alignItems={"center"}>
+            Pricing
+          </Typography>
+          <Typography
+            component="h2"
+            sx={{
+              fontFamily: landingColors.serif,
+              fontWeight: 500,
+              fontSize: { xs: "2.4rem", md: "3.4rem" },
+              lineHeight: 1.05,
+              letterSpacing: "-0.03em",
+              color: landingColors.ink,
+            }}
+          >
+            Free for a limited time.
+          </Typography>
+          <Typography
+            component="p"
+            sx={{
+              maxWidth: 520,
+              mx: "auto",
+              mt: 2,
+              mb: 3,
+              fontFamily: landingColors.sans,
+              fontSize: "1.05rem",
+              lineHeight: 1.5,
+              color: landingColors.muted,
+            }}
+          >
+            Questions on your threads, suggested replies, and search across the
+            history. One plan while it is free.
+          </Typography>
           <Box
-            component={Card}
-            bgcolor={theme.palette.background.paper}
-            color={theme.palette.secondary.main}
+            component="ul"
+            sx={{
+              listStyle: "none",
+              p: 0,
+              m: "0 auto 28px",
+              maxWidth: 460,
+              textAlign: "left",
+            }}
           >
-            <CardContent
+            {included.map((item) => (
+              <Box
+                component="li"
+                key={item}
+                sx={{
+                  py: 1.25,
+                  borderTop: `1px solid ${landingColors.line}`,
+                  fontFamily: landingColors.sans,
+                  fontSize: "1rem",
+                  color: landingColors.ink,
+                  "&:last-of-type": {
+                    borderBottom: `1px solid ${landingColors.line}`,
+                  },
+                }}
+              >
+                {item}
+              </Box>
+            ))}
+          </Box>
+          {startButton()}
+        </Box>
+      </LandingSection>
+
+      <LandingSection sx={{ pb: { xs: 8, md: 12 } }}>
+        <Typography
+          component="h2"
+          sx={{
+            mb: 3,
+            fontFamily: landingColors.serif,
+            fontWeight: 500,
+            fontSize: { xs: "2.1rem", md: "2.75rem" },
+            letterSpacing: "-0.03em",
+            color: landingColors.ink,
+          }}
+        >
+          Questions worth asking first
+        </Typography>
+        {faqs.map((faq) => (
+          <Accordion
+            key={faq.question}
+            disableGutters
+            elevation={0}
+            expanded={expanded === faq.question}
+            onChange={(_, isExpanded) =>
+              setExpanded(isExpanded ? faq.question : false)
+            }
+            sx={{
+              bgcolor: "transparent",
+              color: landingColors.ink,
+              borderBottom: `1px solid ${landingColors.line}`,
+              "&:before": { display: "none" },
+            }}
+          >
+            <AccordionSummary
+              aria-controls={`${faq.question}-content`}
+              id={`${faq.question}-header`}
               sx={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                padding: { sm: 4 },
+                px: 0,
+                "& .MuiAccordionSummary-content": { my: 2 },
               }}
             >
-              <Box marginBottom={4}>
-                <svg
-                  width={80}
-                  height={80}
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path d="M10 3.5a1.5 1.5 0 013 0V4a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-.5a1.5 1.5 0 000 3h.5a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-.5a1.5 1.5 0 00-3 0v.5a1 1 0 01-1 1H6a1 1 0 01-1-1v-3a1 1 0 00-1-1h-.5a1.5 1.5 0 010-3H4a1 1 0 001-1V6a1 1 0 011-1h3a1 1 0 001-1v-.5z" />
-                </svg>
-              </Box>
-              <Typography variant={"h4"} gutterBottom sx={{ fontWeight: 600 }}>
-                Customized
+              <Typography
+                component="h3"
+                sx={{
+                  fontFamily: landingColors.sans,
+                  fontSize: { xs: "1.05rem", md: "1.15rem" },
+                  fontWeight: 600,
+                  letterSpacing: "-0.02em",
+                  color: landingColors.ink,
+                }}
+              >
+                {faq.question}
               </Typography>
-              <Typography gutterBottom align={"center"}>
-                Design a custom package for your business.
+            </AccordionSummary>
+            <AccordionDetails sx={{ px: 0, pb: 2.5 }}>
+              <Typography
+                component="p"
+                sx={{
+                  maxWidth: 680,
+                  fontFamily: landingColors.sans,
+                  fontSize: "1rem",
+                  lineHeight: 1.55,
+                  color: landingColors.muted,
+                }}
+              >
+                {faq.question === "What happens to my messages?" ? (
+                  <>
+                    ResponAi uses the messages in a thread to answer questions
+                    about that thread and to suggest a reply. The privacy
+                    policy is at{" "}
+                    <Box
+                      component="a"
+                      href="https://responai.com/privacy-policy"
+                      sx={{ color: landingColors.ink }}
+                    >
+                      responai.com/privacy-policy
+                    </Box>
+                    .
+                  </>
+                ) : (
+                  faq.answer
+                )}
               </Typography>
-            </CardContent>
-            <Divider />
-            <CardActions sx={{ justifyContent: "center" }}>
-              <Button size={"large"} disabled>
-                Coming Soon!
-              </Button>
-            </CardActions>
-          </Box>
-        </Grid> */}
-      </Grid>
+            </AccordionDetails>
+          </Accordion>
+        ))}
+      </LandingSection>
+
+      <LandingSection sx={{ pb: { xs: 10, md: 14 }, textAlign: "center" }}>
+        <Typography component="h2" sx={headlineSx}>
+          Know what your chats
+          <br />
+          <Box component="span" sx={{ fontStyle: "italic" }}>
+            actually
+          </Box>{" "}
+          mean.
+        </Typography>
+        <Typography
+          component="p"
+          sx={{
+            maxWidth: 560,
+            mx: "auto",
+            mt: 2.5,
+            mb: 3.5,
+            fontFamily: landingColors.sans,
+            fontSize: "1.05rem",
+            lineHeight: 1.5,
+            color: landingColors.muted,
+          }}
+        >
+          Ask a thread a question. Get the answer from the real history, then
+          a reply you can send.
+        </Typography>
+        {startButton()}
+        <Typography
+          component="p"
+          sx={{
+            mt: 1.5,
+            fontFamily: landingColors.sans,
+            fontSize: "0.875rem",
+            color: landingColors.muted,
+          }}
+        >
+          Free for a limited time.
+        </Typography>
+      </LandingSection>
     </Box>
   );
 };

@@ -1,22 +1,22 @@
+"use client";
+
 import React from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import { useTheme } from "@mui/material/styles";
-import Typography from "@mui/material/Typography";
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import InboxIcon from '@mui/icons-material/MoveToInbox';
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
 import Link from "next/link";
 import { useUser } from "@auth0/nextjs-auth0/client";
-import TwitterIcon from "@mui/icons-material/Twitter";
 
 import { PageItem, croppedLogoSrc } from "../../../../../../utils";
+import { useOpenSignup } from "../../../../../../views/DesktopApp/SignupDialogContext";
+import { landingColors, pillButtonSx } from "../../../../../../views/DesktopApp/landingStyles";
 
 interface Props {
-  pages: {
+  onClose?: () => void;
+  pages?: {
     landings: Array<PageItem>;
     company: Array<PageItem>;
     account: Array<PageItem>;
@@ -26,88 +26,100 @@ interface Props {
   };
 }
 
-const SidebarNav = ({ pages }: Props): JSX.Element => {
-  const theme = useTheme();
-  const { user } = useUser();
-  const { mode } = theme.palette;
+const links = [
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Ask", href: "#ask" },
+  { label: "Suggestions", href: "#suggestions" },
+  { label: "Pricing", href: "#pricing" },
+];
 
-  const {
-    landings: landingPages,
-    secondary: secondaryPages,
-    company: companyPages,
-    account: accountPages,
-    portfolio: portfolioPages,
-    blog: blogPages,
-  } = pages;
+const SidebarNav = ({ onClose }: Props): JSX.Element => {
+  const { user } = useUser();
+  const openSignup = useOpenSignup();
 
   return (
-    <Box>
+    <Box sx={{ color: landingColors.ink, bgcolor: landingColors.canvas, height: "100%" }}>
       <Box width={1} paddingX={2} paddingY={1}>
-        <Box
-          display={"flex"}
-          component="a"
-          href="/"
-          title="ResponAi"
-          width={{ xs: 100, md: 120 }}
-        >
-          <Link href={"/"} style={{ textDecoration: "none" }}>
-            <Box component={"img"} src={croppedLogoSrc} height={1} width={1} />
-          </Link>
-        </Box>
+        <Link href="/" style={{ textDecoration: "none", display: "inline-flex" }} onClick={onClose}>
+          <Box
+            component="img"
+            src={croppedLogoSrc}
+            alt="ResponAi"
+            sx={{ height: 36, width: "auto", display: "block" }}
+          />
+        </Link>
       </Box>
-      <Box paddingX={2} paddingY={2}>
+      <Box paddingX={1} paddingY={1}>
         <List>
-          {user && (<ListItem key={'chat'} disablePadding>
-            <Link
-              href={"/chat"}
-              style={{
-                textDecoration: "none",
-                color: theme.palette.text.primary,
-              }}
-            >
-              <ListItemButton>
-                <ListItemIcon>
-                  <InboxIcon />
-                </ListItemIcon>
-                <ListItemText primary={'Chat'} />
+          {links.map((link) => (
+            <ListItem key={link.href} disablePadding>
+              <ListItemButton
+                component="a"
+                href={link.href}
+                onClick={onClose}
+                sx={{ borderRadius: 2 }}
+              >
+                <ListItemText
+                  primary={link.label}
+                  primaryTypographyProps={{
+                    fontFamily: landingColors.sans,
+                    fontWeight: 600,
+                    color: landingColors.ink,
+                  }}
+                />
               </ListItemButton>
-            </Link>
-          </ListItem>)}
-          {!user && (<ListItem key={'Signup'} disablePadding>
-            <Link
-              href={"/api/auth/login"}
-              style={{
-                textDecoration: "none",
-                color: theme.palette.text.primary,
-              }}
-            >
-              <ListItemButton>
-                <ListItemIcon>
-                  <InboxIcon />
-                </ListItemIcon>
-                <ListItemText primary={"Signin"} />
+            </ListItem>
+          ))}
+          <ListItem disablePadding>
+            {user ? (
+              <ListItemButton
+                component={Link}
+                href="/chat"
+                onClick={onClose}
+                sx={{ borderRadius: 2 }}
+              >
+                <ListItemText
+                  primary="Open chat"
+                  primaryTypographyProps={{
+                    fontFamily: landingColors.sans,
+                    fontWeight: 600,
+                    color: landingColors.ink,
+                  }}
+                />
               </ListItemButton>
-            </Link>
-          </ListItem>)}
-          <ListItem key={"Twitter"} disablePadding>
-            <Link
-              href="https://twitter.com/ResponAi"
-              target="_blank"
-              style={{
-                textDecoration: "none",
-                color: theme.palette.text.primary,
-              }}
-            >
-              <ListItemButton>
-                <ListItemIcon>
-                  {<TwitterIcon />}
-                </ListItemIcon>
-                <ListItemText primary={'Twitter'} />
+            ) : (
+              <ListItemButton
+                component={Link}
+                href="/api/auth/login"
+                onClick={onClose}
+                sx={{ borderRadius: 2 }}
+              >
+                <ListItemText
+                  primary="Log in"
+                  primaryTypographyProps={{
+                    fontFamily: landingColors.sans,
+                    fontWeight: 600,
+                    color: landingColors.ink,
+                  }}
+                />
               </ListItemButton>
-            </Link>
+            )}
           </ListItem>
-          
         </List>
+        {!user && (
+          <Box px={1} pt={1}>
+            <Button
+              fullWidth
+              onClick={() => {
+                onClose?.();
+                openSignup();
+              }}
+              sx={pillButtonSx}
+            >
+              Get started
+            </Button>
+          </Box>
+        )}
       </Box>
     </Box>
   );

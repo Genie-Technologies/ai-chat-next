@@ -1,105 +1,112 @@
-import React, { useState } from "react";
-import { alpha, useTheme } from "@mui/material/styles";
-import useMediaQuery from "@mui/material/useMediaQuery";
+"use client";
+
+import React from "react";
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import Grid from "@mui/material/Grid";
-import Image from 'next/image';
-import Dialog from "../../../../GeneralDialog/Dialog";
-import SignUpForm from "../../../../Signup/Signup";
-import homepage from '../../../../../imgs/homepage.png';
+import Typography from "@mui/material/Typography";
+import Link from "next/link";
+import { useUser } from "@auth0/nextjs-auth0/client";
+import { useOpenSignup } from "../../SignupDialogContext";
+import {
+  LandingSection,
+  headlineSx,
+  landingColors,
+  pillButtonSx,
+} from "../../landingStyles";
 
 const Landing = (): JSX.Element => {
-  const theme = useTheme();
-  const [openSignUp, setOpenSignUp] = useState(false);
-
-  const isMd = useMediaQuery(theme.breakpoints.up("md"), {
-    defaultMatches: true,
-  });
-
-  const openSignUpDialog = () => {
-    setOpenSignUp(true);
-  };
+  const openSignup = useOpenSignup();
+  const { user } = useUser();
 
   return (
-    <Grid container>
-      <Grid container item xs={12} alignItems="center" justifyContent="center">
-        <Box data-aos={isMd ? "fade-right" : "fade-up"}>
-          <Box marginBottom={2}>
-            <Typography
-              variant="h3"
-              color="text.primary"
-              sx={{ fontWeight: 700 }}
-            >
-              Communicate smarter{" "}
-              <Typography
-                color={"primary"}
-                component={"span"}
-                variant={"inherit"}
-                sx={{
-                  background: `linear-gradient(180deg, transparent 82%, ${alpha(
-                    theme.palette.text.secondary,
-                    0.3
-                  )} 0%)`,
-                }}
-              >
-                with AI-powered messaging
-              </Typography>
-            </Typography>
-          </Box>
-
-          <Box marginBottom={3} sx={{
-                  textAlign: 'center',
-                }}>
-            <Typography variant="h6" component="p" color="text.secondary">
-              Experience a new level of messaging with our AI-assisted Messenger
-            </Typography>
-          </Box>
-
-          <Box
-            display="flex"
-            justifyContent="center"
-          >
-            <Button
-              variant="contained"
-              color="primary"
-              size="large"
-              fullWidth={isMd ? false : true}
-              sx={{
-                boxShadow: 3,
-                borderRadius: 2,
-                marginRight: isMd ? 2 : 0,
-                marginBottom: isMd ? 0 : 2,
-              }}
-              onClick={openSignUpDialog}
-            >
-              SIGN UP NOW
-            </Button>
-          </Box>
-        </Box>
-      </Grid>
-
-      <Grid
-        item
-        container
-        alignItems={"center"}
-        justifyContent={"center"}
-        xs={12}
-        md={6}
-        data-aos="flip-left"
-        data-aos-easing="ease-out-cubic"
-        data-aos-duration="2000"
+    <LandingSection
+      component="div"
+      sx={{
+        pt: { xs: 6, md: 9 },
+        pb: { xs: 5, md: 7 },
+        textAlign: "center",
+      }}
+    >
+      <Typography
+        component="p"
+        sx={{
+          fontFamily: landingColors.sans,
+          fontSize: "0.95rem",
+          fontWeight: 500,
+          color: landingColors.muted,
+          mb: 2,
+        }}
       >
-      </Grid>
-      <Dialog
-        open={openSignUp}
-        handleClose={() => setOpenSignUp(false)}
-        showActions={false}
+        For people who live in their messages
+      </Typography>
+
+      <Box
+        sx={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 1,
+          px: 1.75,
+          py: 0.75,
+          mb: 3,
+          borderRadius: 999,
+          border: `1px solid ${landingColors.line}`,
+          bgcolor: "rgba(255,255,255,0.72)",
+          color: landingColors.ink,
+          fontFamily: landingColors.sans,
+          fontSize: "0.875rem",
+          fontWeight: 600,
+        }}
       >
-        <SignUpForm />
-      </Dialog>
-    </Grid>
+        Answers from your real messages
+      </Box>
+
+      <Typography component="h1" sx={{ ...headlineSx, mb: 3 }}>
+        Know what your chats
+        <br />
+        <Box component="span" sx={{ fontStyle: "italic" }}>
+          actually
+        </Box>{" "}
+        mean.
+      </Typography>
+
+      <Typography
+        component="p"
+        sx={{
+          maxWidth: 640,
+          mx: "auto",
+          mb: 4,
+          fontFamily: landingColors.sans,
+          fontSize: { xs: "1.05rem", md: "1.2rem" },
+          lineHeight: 1.5,
+          color: landingColors.muted,
+        }}
+      >
+        Ask any thread a question. ResponAi searches the real history and
+        answers in seconds — then suggests what to say next.
+      </Typography>
+
+      {user ? (
+        <Button component={Link} href="/chat" sx={pillButtonSx}>
+          Open chat
+        </Button>
+      ) : (
+        <Button onClick={openSignup} sx={pillButtonSx}>
+          Get started
+        </Button>
+      )}
+
+      <Typography
+        component="p"
+        sx={{
+          mt: 1.5,
+          fontFamily: landingColors.sans,
+          fontSize: "0.875rem",
+          color: landingColors.muted,
+        }}
+      >
+        Free for a limited time.
+      </Typography>
+    </LandingSection>
   );
 };
 
