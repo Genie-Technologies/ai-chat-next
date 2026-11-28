@@ -88,7 +88,7 @@ const Topbar = ({ onSidebarOpen }: Props): JSX.Element => {
         ) : (
           <>
             <Button
-              component={Link}
+              component="a"
               href="/api/auth/login"
               sx={{
                 display: { xs: "none", sm: "inline-flex" },
