@@ -88,7 +88,7 @@ const SidebarNav = ({ onClose }: Props): JSX.Element => {
                 </ListItemButton>
               ) : (
                 <ListItemButton
-                  component={Link}
+                  component="a"
                   href="/api/auth/login"
                   onClick={onClose}
                   sx={{ borderRadius: 2 }}
