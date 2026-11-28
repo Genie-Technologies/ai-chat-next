@@ -20,6 +20,8 @@ cp .env.example .env.local
 
 then, update `OPENAI_API_KEY` with your [OpenAI](https://beta.openai.com/account/api-keys) secret key.
 
+You also need to configure Auth0 for login (see [Setting up Auth0](#setting-up-auth0) below). Without it, clicking "Log in" fails with a 500 error from `/api/auth/login`.
+
 Next, run Next.js in development mode:
 
 ```bash
@@ -33,6 +35,46 @@ yarn dev
 ```
 
 The app should be up and running at http://localhost:3000.
+
+### Setting up Auth0
+
+Login is handled by [Auth0](https://auth0.com), a hosted authentication service, through the [`@auth0/nextjs-auth0`](https://github.com/auth0/nextjs-auth0) SDK. If you have not used Auth0 before, follow these steps. The free tier is enough for development.
+
+1. Sign up or log in at [manage.auth0.com](https://manage.auth0.com).
+2. Go to **Applications > Applications > Create Application**, name it, choose **Regular Web Applications**, and click **Create**.
+3. Open the application's **Settings** tab and copy these values:
+   - **Domain** (for example `dev-abc123.us.auth0.com`)
+   - **Client ID**
+   - **Client Secret**
+4. Scroll to **Application URIs**, set the following, and click **Save Changes**:
+   - **Allowed Callback URLs:** `http://localhost:3000/api/auth/callback`
+   - **Allowed Logout URLs:** `http://localhost:3000`
+
+   When you deploy, add your production URLs to both fields as well.
+5. Generate a random session secret. This value does not come from Auth0. The SDK uses it to encrypt the session cookie:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+6. Add the values to `.env.local`:
+
+   | Variable                | Value                                                                  |
+   | ----------------------- | ---------------------------------------------------------------------- |
+   | `AUTH0_SECRET`          | The random string generated in step 5                                  |
+   | `AUTH0_BASE_URL`        | `http://localhost:3000` locally, or your deployed site URL             |
+   | `AUTH0_ISSUER_BASE_URL` | `https://` followed by your Auth0 Domain, for example `https://dev-abc123.us.auth0.com` |
+   | `AUTH0_CLIENT_ID`       | Client ID from step 3                                                  |
+   | `AUTH0_CLIENT_SECRET`   | Client Secret from step 3                                              |
+
+7. Restart the dev server. Next.js only reads `.env.local` at startup.
+
+Never commit `.env.local` or your Client Secret. `.env.local` is already in `.gitignore`. If you deploy to Vercel, add the same variables under **Project Settings > Environment Variables**.
+
+#### Troubleshooting
+
+- **`"secret" is required` or a 500 from `/api/auth/login`:** one or more `AUTH0_*` variables are missing. Check `.env.local` and restart the dev server.
+- **"Callback URL mismatch" on the Auth0 page:** the callback URL in step 4 is missing or does not exactly match `AUTH0_BASE_URL` plus `/api/auth/callback`.
+- **Redirected to the wrong domain:** make sure `AUTH0_ISSUER_BASE_URL` starts with `https://` and has no trailing path.
 
 ### Keep in Touch
 - Author - [Shagun Mistry](https://twitter.com/mistry_shagun)
