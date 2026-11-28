@@ -14,6 +14,17 @@ The UI was originally based on the Vercel [ai-chatgpt](https://github.com/vercel
 - An Auth0 application (the `/chat` page requires a logged-in user)
 - An OpenAI API key for the local Next.js routes in `pages/api`
 
+
+If you do not have access to an existing Firebase project, create one. A Firebase account is a Google account.
+
+1. Sign in at [console.firebase.google.com](https://console.firebase.google.com).
+2. Click **Add project**, name it, and turn **Google Analytics** on. Analytics is what creates `measurementId`.
+3. On the project overview, click the **Web** icon (`</>`), register the app, and leave **Firebase Hosting** unchecked.
+4. Copy the `firebaseConfig` object into the variables above.
+
+The same object is under **Project settings → General → Your apps** if you close that screen. Sign-in for this app is Auth0, so Firebase Authentication is unnecessary. Turn on **Storage** only if you use the Captionr upload screen.
+
+
 ## Start the app
 
 **1. Start the API.** Follow the backend repo and leave it listening on port 3001. This frontend calls it for `/ai/chat`, `/users`, `/threads`, `/messages`, and the `/ws-chat` socket.
