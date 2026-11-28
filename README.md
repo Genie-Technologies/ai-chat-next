@@ -72,7 +72,7 @@ Never commit `.env.local` or your Client Secret. `.env.local` is already in `.gi
 
 #### Troubleshooting
 
-- **`"secret" is required` or a 500 from `/api/auth/login`:** one or more `AUTH0_*` variables are missing. Check `.env.local` and restart the dev server.
+- **A 500 from `/api/auth/login`:** open `http://localhost:3000/api/auth/login` directly in the browser. The page lists what is wrong, such as missing `AUTH0_*` variables, the `YOUR_TENANT` placeholder still in `AUTH0_ISSUER_BASE_URL`, or an Auth0 Domain that does not exist. Fix `.env.local` and restart the dev server.
 - **"Callback URL mismatch" on the Auth0 page:** the callback URL in step 4 is missing or does not exactly match `AUTH0_BASE_URL` plus `/api/auth/callback`.
 - **Redirected to the wrong domain:** make sure `AUTH0_ISSUER_BASE_URL` starts with `https://` and has no trailing path.
 
