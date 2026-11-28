@@ -8,10 +8,10 @@ import Link from "next/link";
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { croppedLogoSrc } from "../../../../utils";
 import { useOpenSignup } from "../../../../views/DesktopApp/SignupDialogContext";
-import { landingColors, pillButtonSx } from "../../../../views/DesktopApp/landingStyles";
+import { landingColors, navLinkSx, pillButtonSx } from "../../../../views/DesktopApp/landingStyles";
 
 const Footer = (): JSX.Element => {
-  const { user } = useUser();
+  const { user, isLoading } = useUser();
   const openSignup = useOpenSignup();
 
   return (
@@ -33,19 +33,10 @@ const Footer = (): JSX.Element => {
           />
         </Link>
         <Box display="flex" alignItems="center" gap={3}>
-          <Box
-            component="a"
-            href="#how-it-works"
-            sx={{
-              color: landingColors.ink,
-              textDecoration: "none",
-              fontFamily: landingColors.sans,
-              fontWeight: 500,
-            }}
-          >
+          <Box component="a" href="#how-it-works" sx={navLinkSx}>
             How it works
           </Box>
-          {user ? (
+          {isLoading ? null : user ? (
             <Button component={Link} href="/chat" sx={{ ...pillButtonSx, minHeight: 40, py: 0.75 }}>
               Open chat
             </Button>

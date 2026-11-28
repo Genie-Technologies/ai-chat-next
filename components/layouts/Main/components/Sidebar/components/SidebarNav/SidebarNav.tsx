@@ -9,10 +9,15 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import Link from "next/link";
 import { useUser } from "@auth0/nextjs-auth0/client";
+import Skeleton from "@mui/material/Skeleton";
 
 import { PageItem, croppedLogoSrc } from "../../../../../../utils";
 import { useOpenSignup } from "../../../../../../views/DesktopApp/SignupDialogContext";
-import { landingColors, pillButtonSx } from "../../../../../../views/DesktopApp/landingStyles";
+import {
+  landingColors,
+  landingNav,
+  pillButtonSx,
+} from "../../../../../../views/DesktopApp/landingStyles";
 
 interface Props {
   onClose?: () => void;
@@ -26,15 +31,8 @@ interface Props {
   };
 }
 
-const links = [
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Ask", href: "#ask" },
-  { label: "Suggestions", href: "#suggestions" },
-  { label: "Pricing", href: "#pricing" },
-];
-
 const SidebarNav = ({ onClose }: Props): JSX.Element => {
-  const { user } = useUser();
+  const { user, isLoading } = useUser();
   const openSignup = useOpenSignup();
 
   return (
@@ -51,7 +49,7 @@ const SidebarNav = ({ onClose }: Props): JSX.Element => {
       </Box>
       <Box paddingX={1} paddingY={1}>
         <List>
-          {links.map((link) => (
+          {landingNav.map((link) => (
             <ListItem key={link.href} disablePadding>
               <ListItemButton
                 component="a"
@@ -70,43 +68,53 @@ const SidebarNav = ({ onClose }: Props): JSX.Element => {
               </ListItemButton>
             </ListItem>
           ))}
-          <ListItem disablePadding>
-            {user ? (
-              <ListItemButton
-                component={Link}
-                href="/chat"
-                onClick={onClose}
-                sx={{ borderRadius: 2 }}
-              >
-                <ListItemText
-                  primary="Open chat"
-                  primaryTypographyProps={{
-                    fontFamily: landingColors.sans,
-                    fontWeight: 600,
-                    color: landingColors.ink,
-                  }}
-                />
-              </ListItemButton>
-            ) : (
-              <ListItemButton
-                component={Link}
-                href="/api/auth/login"
-                onClick={onClose}
-                sx={{ borderRadius: 2 }}
-              >
-                <ListItemText
-                  primary="Log in"
-                  primaryTypographyProps={{
-                    fontFamily: landingColors.sans,
-                    fontWeight: 600,
-                    color: landingColors.ink,
-                  }}
-                />
-              </ListItemButton>
-            )}
-          </ListItem>
+          {!isLoading && (
+            <ListItem disablePadding>
+              {user ? (
+                <ListItemButton
+                  component={Link}
+                  href="/chat"
+                  onClick={onClose}
+                  sx={{ borderRadius: 2 }}
+                >
+                  <ListItemText
+                    primary="Open chat"
+                    primaryTypographyProps={{
+                      fontFamily: landingColors.sans,
+                      fontWeight: 600,
+                      color: landingColors.ink,
+                    }}
+                  />
+                </ListItemButton>
+              ) : (
+                <ListItemButton
+                  component={Link}
+                  href="/api/auth/login"
+                  onClick={onClose}
+                  sx={{ borderRadius: 2 }}
+                >
+                  <ListItemText
+                    primary="Log in"
+                    primaryTypographyProps={{
+                      fontFamily: landingColors.sans,
+                      fontWeight: 600,
+                      color: landingColors.ink,
+                    }}
+                  />
+                </ListItemButton>
+              )}
+            </ListItem>
+          )}
         </List>
-        {!user && (
+        {isLoading ? (
+          <Box px={1} pt={1}>
+            <Skeleton
+              variant="rounded"
+              height={48}
+              sx={{ bgcolor: "rgba(20,20,20,0.08)", borderRadius: 999 }}
+            />
+          </Box>
+        ) : !user && (
           <Box px={1} pt={1}>
             <Button
               fullWidth

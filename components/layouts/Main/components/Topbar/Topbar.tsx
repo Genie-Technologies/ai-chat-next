@@ -11,7 +11,12 @@ import { Skeleton } from "@mui/material";
 
 import { PageItem, croppedLogoSrc } from "../../../../utils";
 import { useOpenSignup } from "../../../../views/DesktopApp/SignupDialogContext";
-import { landingColors, pillButtonSx } from "../../../../views/DesktopApp/landingStyles";
+import {
+  landingColors,
+  landingNav,
+  navLinkSx,
+  pillButtonSx,
+} from "../../../../views/DesktopApp/landingStyles";
 
 interface Props {
   onSidebarOpen: () => void;
@@ -25,13 +30,6 @@ interface Props {
   };
   colorInvert?: boolean;
 }
-
-const links = [
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Ask", href: "#ask" },
-  { label: "Suggestions", href: "#suggestions" },
-  { label: "Pricing", href: "#pricing" },
-];
 
 const Topbar = ({ onSidebarOpen }: Props): JSX.Element => {
   const { user, isLoading } = useUser();
@@ -63,19 +61,12 @@ const Topbar = ({ onSidebarOpen }: Props): JSX.Element => {
           gap: 3,
         }}
       >
-        {links.map((link) => (
+        {landingNav.map((link) => (
           <Box
             key={link.href}
             component="a"
             href={link.href}
-            sx={{
-              color: landingColors.ink,
-              textDecoration: "none",
-              fontFamily: landingColors.sans,
-              fontSize: "0.95rem",
-              fontWeight: 500,
-              "&:hover": { opacity: 0.7 },
-            }}
+            sx={navLinkSx}
           >
             {link.label}
           </Box>

@@ -20,7 +20,7 @@ const Landing = (): JSX.Element => {
 
   return (
     <LandingSection
-      component="div"
+      component="section"
       sx={{
         pt: { xs: 6, md: 9 },
         pb: { xs: 5, md: 7 },

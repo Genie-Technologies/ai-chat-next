@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Link from "next/link";
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { useOpenSignup } from "../../SignupDialogContext";
@@ -23,31 +24,48 @@ const included = [
   "Search that finds the matching lines",
 ];
 
-const faqs = [
+const faqs: Array<{ id: string; question: string; answer: React.ReactNode }> = [
   {
+    id: "chatgpt",
     question: "Is this just ChatGPT?",
     answer:
       "No. A general chatbot answers from its training. ResponAi answers from the messages in the thread you ask about. Embeddings and similarity search find the lines that match the question.",
   },
   {
+    id: "source",
     question: "Does it answer from the internet or my messages?",
     answer:
       "It answers from your messages. Similarity search pulls the parts of the thread that match the question, and the reply is written from those.",
   },
   {
+    id: "suggestions",
     question: "How are suggestions different?",
     answer:
       "A suggestion is drafted from what this conversation already said, so it follows the thread instead of guessing from a blank prompt.",
   },
   {
+    id: "reread",
     question: "Do I have to reread the thread?",
     answer:
       "No. Ask the question. You do not scroll the thread to find the moment.",
   },
   {
+    id: "privacy",
     question: "What happens to my messages?",
-    answer:
-      "ResponAi uses the messages in a thread to answer questions about that thread and to suggest a reply. The privacy policy is at responai.com/privacy-policy.",
+    answer: (
+      <>
+        ResponAi uses the messages in a thread to answer questions about that
+        thread and to suggest a reply. The privacy policy is at{" "}
+        <Box
+          component="a"
+          href="https://responai.com/privacy-policy"
+          sx={{ color: landingColors.ink, textUnderlineOffset: "3px" }}
+        >
+          responai.com/privacy-policy
+        </Box>
+        .
+      </>
+    ),
   },
 ];
 
@@ -172,23 +190,27 @@ const Pricing = (): JSX.Element => {
         </Typography>
         {faqs.map((faq) => (
           <Accordion
-            key={faq.question}
+            key={faq.id}
             disableGutters
             elevation={0}
-            expanded={expanded === faq.question}
+            expanded={expanded === faq.id}
             onChange={(_, isExpanded) =>
-              setExpanded(isExpanded ? faq.question : false)
+              setExpanded(isExpanded ? faq.id : false)
             }
             sx={{
               bgcolor: "transparent",
               color: landingColors.ink,
               borderBottom: `1px solid ${landingColors.line}`,
               "&:before": { display: "none" },
+              "& .MuiAccordionSummary-root.Mui-focusVisible": {
+                bgcolor: "rgba(20, 20, 20, 0.06)",
+              },
             }}
           >
             <AccordionSummary
-              aria-controls={`${faq.question}-content`}
-              id={`${faq.question}-header`}
+              expandIcon={<ExpandMoreIcon sx={{ color: landingColors.ink }} />}
+              aria-controls={`${faq.id}-content`}
+              id={`${faq.id}-header`}
               sx={{
                 px: 0,
                 "& .MuiAccordionSummary-content": { my: 2 },
@@ -218,23 +240,7 @@ const Pricing = (): JSX.Element => {
                   color: landingColors.muted,
                 }}
               >
-                {faq.question === "What happens to my messages?" ? (
-                  <>
-                    ResponAi uses the messages in a thread to answer questions
-                    about that thread and to suggest a reply. The privacy
-                    policy is at{" "}
-                    <Box
-                      component="a"
-                      href="https://responai.com/privacy-policy"
-                      sx={{ color: landingColors.ink }}
-                    >
-                      responai.com/privacy-policy
-                    </Box>
-                    .
-                  </>
-                ) : (
-                  faq.answer
-                )}
+                {faq.answer}
               </Typography>
             </AccordionDetails>
           </Accordion>

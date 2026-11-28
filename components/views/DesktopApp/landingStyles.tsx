@@ -32,6 +32,27 @@ export const pillButtonSx = {
   },
 };
 
+export const landingNav = [
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Ask", href: "#ask" },
+  { label: "Suggestions", href: "#suggestions" },
+  { label: "Pricing", href: "#pricing" },
+] as const;
+
+export const navLinkSx = {
+  color: landingColors.ink,
+  textDecoration: "none",
+  fontFamily: landingColors.sans,
+  fontSize: "0.95rem",
+  fontWeight: 500,
+  borderRadius: "4px",
+  "&:hover": { opacity: 0.72 },
+  "&:focus-visible": {
+    outline: `2px solid ${landingColors.ink}`,
+    outlineOffset: 4,
+  },
+};
+
 export const headlineSx = {
   fontFamily: landingColors.serif,
   fontWeight: 500,
@@ -58,14 +79,16 @@ export function LandingSection({
     <Box
       id={id}
       component={component}
-      sx={{
-        maxWidth: 1120,
-        width: "100%",
-        mx: "auto",
-        px: { xs: 2, md: 3 },
-        scrollMarginTop: "96px",
-        ...(typeof sx === "object" && sx !== null && !Array.isArray(sx) ? sx : {}),
-      }}
+      sx={[
+        {
+          maxWidth: 1120,
+          width: "100%",
+          mx: "auto",
+          px: { xs: 2, md: 3 },
+          scrollMarginTop: "96px",
+        },
+        ...(sx == null ? [] : Array.isArray(sx) ? sx : [sx]),
+      ]}
     >
       {children}
     </Box>

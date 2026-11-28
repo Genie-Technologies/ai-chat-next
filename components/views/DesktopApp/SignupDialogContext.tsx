@@ -1,13 +1,17 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useCallback, useContext, useState } from "react";
 import Dialog from "../../GeneralDialog/Dialog";
 import SignUpForm from "../../Signup/Signup";
 
-const SignupDialogContext = createContext<() => void>(() => {});
+const SignupDialogContext = createContext<(() => void) | null>(null);
 
 export function useOpenSignup(): () => void {
-  return useContext(SignupDialogContext);
+  const openSignup = useContext(SignupDialogContext);
+  if (!openSignup) {
+    throw new Error("useOpenSignup must be used within SignupDialogProvider");
+  }
+  return openSignup;
 }
 
 export function SignupDialogProvider({
@@ -16,13 +20,15 @@ export function SignupDialogProvider({
   children: React.ReactNode;
 }): JSX.Element {
   const [open, setOpen] = useState(false);
+  const openSignup = useCallback(() => setOpen(true), []);
+  const closeSignup = useCallback(() => setOpen(false), []);
 
   return (
-    <SignupDialogContext.Provider value={() => setOpen(true)}>
+    <SignupDialogContext.Provider value={openSignup}>
       {children}
       <Dialog
         open={open}
-        handleClose={() => setOpen(false)}
+        handleClose={closeSignup}
         showActions={false}
       >
         <SignUpForm />
