@@ -7,7 +7,6 @@ import AppBar from "@mui/material/AppBar";
 import useScrollTrigger from "@mui/material/useScrollTrigger";
 
 import Container from "../../Container";
-import TopNav from "../../TopNav";
 
 import { Topbar, Sidebar, Footer } from "./components";
 
@@ -22,7 +21,6 @@ interface Props {
 const Main = ({
   children,
   colorInvert = false,
-  bgcolor = "transparent",
 }: Props): JSX.Element => {
   const theme = useTheme();
   const isMd = useMediaQuery(theme.breakpoints.up("md"), {
@@ -48,18 +46,18 @@ const Main = ({
 
   return (
     <Box>
-      {/* <Box bgcolor={bgcolor} position={"relative"} zIndex={theme.zIndex.appBar}>
-        <Container paddingTop={"8px !important"} paddingBottom={"0 !important"}>
-          <TopNav colorInvert={colorInvert} />
-        </Container>
-      </Box> */}
       <AppBar
         position={"sticky"}
         sx={{
           top: 0,
-          backgroundColor: trigger ? theme.palette.background.paper : bgcolor,
+          color: "#141414",
+          backgroundColor: trigger ? "rgba(251, 250, 247, 0.92)" : "transparent",
+          backdropFilter: trigger ? "blur(14px)" : "none",
+          borderBottom: trigger
+            ? "1px solid rgba(20, 20, 20, 0.08)"
+            : "1px solid transparent",
         }}
-        elevation={trigger ? 1 : 0}
+        elevation={0}
       >
         <Container paddingY={1}>
           <Topbar
@@ -77,7 +75,7 @@ const Main = ({
       />
       <main>
         {children}
-        <Divider />
+        <Divider sx={{ borderColor: "rgba(20, 20, 20, 0.08)" }} />
       </main>
       <Container paddingY={4}>
         <Footer />

@@ -1,15 +1,22 @@
+"use client";
+
 import React from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import { alpha, useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import MenuIcon from "@mui/icons-material/Menu";
-
-import { PageItem, croppedLogoSrc } from "../../../../utils";
 import Link from "next/link";
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { Skeleton } from "@mui/material";
-import TwitterIcon from "@mui/icons-material/Twitter";
+
+import { PageItem, croppedLogoSrc } from "../../../../utils";
+import { useOpenSignup } from "../../../../views/DesktopApp/SignupDialogContext";
+import {
+  landingColors,
+  landingNav,
+  navLinkSx,
+  pillButtonSx,
+} from "../../../../views/DesktopApp/landingStyles";
 
 interface Props {
   onSidebarOpen: () => void;
@@ -24,100 +31,109 @@ interface Props {
   colorInvert?: boolean;
 }
 
-const Topbar = ({
-  onSidebarOpen,
-}: Props): JSX.Element => {
-  const theme = useTheme();
+const Topbar = ({ onSidebarOpen }: Props): JSX.Element => {
   const { user, isLoading } = useUser();
+  const openSignup = useOpenSignup();
 
   return (
     <Box
-      display={"flex"}
-      justifyContent={"space-between"}
-      alignItems={"center"}
+      display="flex"
+      justifyContent="space-between"
+      alignItems="center"
       width={1}
+      gap={2}
     >
-      <Box display={"flex"} title="ResponAi" width={{ xs: 100, md: 120 }}>
-        <Link href={"/"} style={{ textDecoration: "none" }}>
-          <Box component={"img"} src={croppedLogoSrc} height={1} width={200} />
+      <Box display="flex" title="ResponAi" flexShrink={0}>
+        <Link href="/" style={{ textDecoration: "none", display: "flex" }}>
+          <Box
+            component="img"
+            src={croppedLogoSrc}
+            alt="ResponAi"
+            sx={{ height: 36, width: "auto", display: "block" }}
+          />
         </Link>
       </Box>
 
-      {isLoading ? (
-        <Box sx={{ display: { xs: "none", md: "flex" } }} alignItems={"center"}>
-          <Skeleton variant="rectangular" width={100} height={40} />
-        </Box>
-      ) : (
-        <Box sx={{ display: { xs: "none", md: "flex" } }} alignItems={"center"}>
-          <Box marginLeft={4}>
-            <Link
-              href="https://twitter.com/ResponAi"
-              style={{
-                textDecoration: "none",
-                color: theme.palette.text.primary,
-              }}
-              target="_blank"
-            >
-              <Button variant="contained" color="secondary" size="large" sx={{ color: 'white'}}>
-                <TwitterIcon />
-              </Button>
-            </Link>
+      <Box
+        sx={{
+          display: { xs: "none", md: "flex" },
+          alignItems: "center",
+          gap: 3,
+        }}
+      >
+        {landingNav.map((link) => (
+          <Box
+            key={link.href}
+            component="a"
+            href={link.href}
+            sx={navLinkSx}
+          >
+            {link.label}
           </Box>
+        ))}
+      </Box>
 
-          <Box marginLeft={4}>
-            <Link
-              href={user ? "/chat" : "/api/auth/login"}
-              style={{
-                textDecoration: "none",
-                color: theme.palette.text.primary,
-              }}
-            >
-              <Button variant="contained" color="secondary" size="large">
-                <Typography variant="subtitle1" color="text.primary">
-                  {user ? "Chat" : "Sign In"}
-                </Typography>
-              </Button>
-            </Link>
-          </Box>
-
-          <Box marginLeft={4}>
+      <Box display="flex" alignItems="center" gap={1}>
+        {isLoading ? (
+          <Skeleton
+            variant="rounded"
+            width={88}
+            height={40}
+            sx={{ bgcolor: "rgba(20,20,20,0.08)", borderRadius: 999 }}
+          />
+        ) : user ? (
+          <Button component={Link} href="/chat" sx={{ ...pillButtonSx, px: 2.5 }}>
+            Open chat
+          </Button>
+        ) : (
+          <>
             <Button
-              variant="contained"
-              color="secondary"
-              size="large"
+              component={Link}
+              href="/api/auth/login"
               sx={{
-                display:
-                  process.env.CHAT_FEATURE_ENABLED === "true"
-                    ? "block"
-                    : "none",
+                display: { xs: "none", sm: "inline-flex" },
+                color: landingColors.ink,
+                textTransform: "none",
+                fontWeight: 600,
+                fontFamily: landingColors.sans,
+                borderRadius: 999,
               }}
             >
-              <Link
-                href="/chat"
-                style={{
-                  textDecoration: "none",
-                  color: theme.palette.text.primary,
+              <Typography
+                component="span"
+                sx={{
+                  color: landingColors.ink,
+                  fontWeight: 600,
+                  fontSize: "0.95rem",
                 }}
               >
-                <Typography variant="subtitle1" color="text.primary">
-                  Try Now
-                </Typography>
-              </Link>
+                Log in
+              </Typography>
             </Button>
-          </Box>
-        </Box>
-      )}
-
-      <Box sx={{ display: { xs: "flex", md: "none" } }} alignItems={"center"}>
+            <Button
+              onClick={openSignup}
+              sx={{
+                ...pillButtonSx,
+                px: 2.5,
+                display: { xs: "none", sm: "inline-flex" },
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
+            >
+              Get started
+            </Button>
+          </>
+        )}
         <Button
           onClick={() => onSidebarOpen()}
           aria-label="Menu"
-          variant="outlined"
           sx={{
-            borderRadius: 2,
-            minWidth: "auto",
-            padding: 1,
-            borderColor: alpha(theme.palette.divider, 0.2),
+            display: { xs: "inline-flex", md: "none" },
+            minWidth: 44,
+            height: 44,
+            borderRadius: 999,
+            color: landingColors.ink,
+            border: `1px solid ${landingColors.line}`,
           }}
         >
           <MenuIcon />

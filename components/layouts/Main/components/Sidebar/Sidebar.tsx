@@ -29,6 +29,8 @@ const Sidebar = ({ pages, open, variant, onClose }: Props): JSX.Element => {
         "& .MuiPaper-root": {
           width: "100%",
           maxWidth: 280,
+          bgcolor: "#fbfaf7",
+          color: "#141414",
         },
       }}
     >
@@ -36,9 +38,11 @@ const Sidebar = ({ pages, open, variant, onClose }: Props): JSX.Element => {
         sx={{
           height: "100%",
           padding: 1,
+          bgcolor: "#fbfaf7",
+          color: "#141414",
         }}
       >
-        <SidebarNav pages={pages} />
+        <SidebarNav pages={pages} onClose={onClose} />
       </Box>
     </Drawer>
   );
