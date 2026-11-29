@@ -3,6 +3,8 @@ import Avatar from "@mui/material/Avatar";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PushPinIcon from "@mui/icons-material/PushPinRounded";
+import LogoutRounded from "@mui/icons-material/LogoutRounded";
+import MenuIcon from "@mui/icons-material/Menu";
 import IconButton from "@mui/material/IconButton";
 
 import styles from "../../styles/ChatUI.module.scss";
@@ -22,6 +24,7 @@ type Props = {
 };
 
 export default function ChatsList({ threads, user, setCurrentThread, setThreads, onOpen }: Props) {
+  const [collapsed, setCollapsed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [newChatLoading, setNewChatLoading] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -67,8 +70,18 @@ export default function ChatsList({ threads, user, setCurrentThread, setThreads,
   const rowClass = (active: boolean) => `${styles.row} ${active ? styles.active : ""}`;
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""}`}>
       <div className={styles.sidebarHeader}>
+        <IconButton
+          size="small"
+          sx={{ color: "inherit" }}
+          className={styles.menuButton}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          onClick={() => setCollapsed((c) => !c)}
+        >
+          <MenuIcon />
+        </IconButton>
         <span>Inbox</span>
         <IconButton
           size="small"
@@ -82,7 +95,12 @@ export default function ChatsList({ threads, user, setCurrentThread, setThreads,
       </div>
 
       <div className={styles.rows}>
-        <div role="button" tabIndex={0} className={rowClass(selectedId === null)} onClick={() => select(null)}>
+        <div
+          role="button"
+          tabIndex={0}
+          title="Talk to ResponAi"
+          className={rowClass(selectedId === null)}
+          onClick={() => select(null)}>
           <Avatar sx={{ bgcolor: "primary.main" }}>
             <PushPinIcon />
           </Avatar>
@@ -98,6 +116,7 @@ export default function ChatsList({ threads, user, setCurrentThread, setThreads,
               key={thread.id}
               role="button"
               tabIndex={0}
+              title={name}
               className={rowClass(selectedId === thread.id)}
               onClick={() => select(thread.id)}
             >
@@ -122,7 +141,8 @@ export default function ChatsList({ threads, user, setCurrentThread, setThreads,
       {/* Auth0 API route, not a Next page: a client-side <Link> navigation would 500 */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/api/auth/logout" className={styles.logout}>
-        Logout
+        <LogoutRounded fontSize="small" />
+        <span>Logout</span>
       </a>
       <DeleteModal
         open={deleteId !== null}
