@@ -72,7 +72,8 @@ Never commit `.env.local` or your Client Secret. `.env.local` is already in `.gi
 
 #### Troubleshooting
 
-- **`"secret" is required` or a 500 from `/api/auth/login`:** one or more `AUTH0_*` variables are missing. Check `.env.local` and restart the dev server.
+- **A 500 from `/api/auth/login`:** open `http://localhost:3000/api/auth/login` directly in the browser. The page lists what is wrong, such as missing `AUTH0_*` variables, the `YOUR_TENANT` placeholder still in `AUTH0_ISSUER_BASE_URL`, or an Auth0 Domain that does not exist. Fix `.env.local` and restart the dev server.
+- **"missing required error components, refreshing..." in the browser:** the dev server's `.next` build folder is out of date or corrupted, often because `npm run build` ran while `npm run dev` was running. Stop every running dev server, delete the folder with `rm -rf .next`, and run `npm run dev` again. Don't run `npm run build` while the dev server is running.
 - **"Callback URL mismatch" on the Auth0 page:** the callback URL in step 4 is missing or does not exactly match `AUTH0_BASE_URL` plus `/api/auth/callback`.
 - **Redirected to the wrong domain:** make sure `AUTH0_ISSUER_BASE_URL` starts with `https://` and has no trailing path.
 - **Page shows "missing required error components, refreshing..." and keeps refreshing:** this comes from Next.js, not Auth0. The `.next` build folder was deleted or overwritten while `npm run dev` was running (for example by running `npm run build`, starting a second dev server, or a cloud sync tool such as iCloud or OneDrive touching the project folder). Stop the dev server, delete the cache with `rm -rf .next`, and run `npm run dev` again. If login still fails, the actual error is printed in the terminal running the dev server.
