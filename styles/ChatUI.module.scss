@@ -29,6 +29,10 @@ $mobile: 767px;
   overflow: hidden;
   color: #1f1f1f;
   background: var(--glass);
+
+  :global(.MuiIconButton-root) {
+    color: inherit;
+  }
   border-right: 1px solid var(--glass-edge);
   backdrop-filter: blur(28px) saturate(150%);
   -webkit-backdrop-filter: blur(28px) saturate(150%);
@@ -49,21 +53,16 @@ $mobile: 767px;
 
 .rows {
   flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 12px;
   width: 100%;
-  padding: 10px;
-  color: inherit;
-  text-align: left;
-  background: none;
-  border: 0;
   border-radius: 14px;
-  cursor: pointer;
 
   :global(.MuiAvatar-root) {
     flex: 0 0 44px;
@@ -72,7 +71,8 @@ $mobile: 767px;
   }
 
   &:hover,
-  &.active {
+  &.active,
+  &:focus-within {
     background: var(--row-active);
   }
 
@@ -80,9 +80,26 @@ $mobile: 767px;
     box-shadow: inset 0 0 0 1px var(--glass-edge);
   }
 
-  &:hover .rowAction {
+  &:hover .rowAction,
+  &:focus-within .rowAction {
     visibility: visible;
   }
+}
+
+.rowMain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
 }
 
 .rowText {
@@ -103,8 +120,22 @@ $mobile: 767px;
 }
 
 .rowAction {
+  display: inline-flex;
+  margin-right: 6px;
+  padding: 6px;
   color: var(--muted);
   visibility: hidden;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.rowMain:focus-visible,
+.rowAction:focus-visible,
+.logout:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .logout {
@@ -131,6 +162,7 @@ $mobile: 767px;
   flex: 1;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   background: var(--panel-bg);
 }
 
@@ -152,6 +184,7 @@ $mobile: 767px;
   flex: 1;
   flex-direction: column;
   gap: 12px;
+  min-height: 0;
   padding: 20px 28px;
   overflow-y: auto;
 
@@ -183,13 +216,6 @@ $mobile: 767px;
   align-self: center;
   color: #888;
   font-size: 0.75rem;
-}
-
-.suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0 28px 8px;
 }
 
 .composer {
@@ -229,7 +255,7 @@ $mobile: 767px;
 
 @media (min-width: $mobile + 1) {
   .collapsed {
-    flex-basis: 88px;
+    flex-basis: 96px;
 
     .sidebarHeader {
       flex-direction: column;
@@ -243,8 +269,13 @@ $mobile: 767px;
     }
 
     .row,
+    .rowMain,
     .logout {
       justify-content: center;
+    }
+
+    .rowMain {
+      flex: 0 0 auto;
     }
 
     .logout {
@@ -282,9 +313,5 @@ $mobile: 767px;
 
   .bubble {
     max-width: 85%;
-  }
-
-  .suggestions {
-    padding: 0 16px 8px;
   }
 }

@@ -38,14 +38,16 @@ export default function ChatsList({ threads, user, setCurrentThread, setThreads,
 
   const handleCreateNewChat = async () => {
     setNewChatLoading(true);
-    const newThread = await threadService.createThread({
-      createdAt: new Date().toISOString(),
-      isActive: false,
-      userId: user.id,
-    });
-
-    if (newThread) setThreads((prev) => [...prev, newThread]);
-    setNewChatLoading(false);
+    try {
+      const newThread = await threadService.createThread({
+        createdAt: new Date().toISOString(),
+        isActive: false,
+        userId: user.id,
+      });
+      if (newThread) setThreads((prev) => [...prev, newThread]);
+    } finally {
+      setNewChatLoading(false);
+    }
   };
 
   const handleDelete = async () => {
@@ -74,18 +76,16 @@ export default function ChatsList({ threads, user, setCurrentThread, setThreads,
       <div className={styles.sidebarHeader}>
         <IconButton
           size="small"
-          sx={{ color: "inherit" }}
           className={styles.menuButton}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!collapsed}
-          onClick={() => setCollapsed((c) => !c)}
+          onClick={() => setCollapsed((isCollapsed) => !isCollapsed)}
         >
           <MenuIcon />
         </IconButton>
         <span>Inbox</span>
         <IconButton
           size="small"
-          sx={{ color: "inherit" }}
           aria-label="New chat"
           onClick={handleCreateNewChat}
           disabled={newChatLoading}
@@ -95,44 +95,36 @@ export default function ChatsList({ threads, user, setCurrentThread, setThreads,
       </div>
 
       <div className={styles.rows}>
-        <div
-          role="button"
-          tabIndex={0}
-          title="Talk to ResponAi"
-          className={rowClass(selectedId === null)}
-          onClick={() => select(null)}>
-          <Avatar sx={{ bgcolor: "primary.main" }}>
-            <PushPinIcon />
-          </Avatar>
-          <div className={styles.rowText}>
-            <strong>Talk to ResponAi</strong>
-          </div>
+        <div className={rowClass(selectedId === null)}>
+          <button type="button" className={styles.rowMain} title="Talk to ResponAi" onClick={() => select(null)}>
+            <Avatar sx={{ bgcolor: "primary.main" }}>
+              <PushPinIcon />
+            </Avatar>
+            <span className={styles.rowText}>
+              <strong>Talk to ResponAi</strong>
+            </span>
+          </button>
         </div>
 
         {threads.map((thread) => {
           const name = thread.threadName || "New Chat";
           return (
-            <div
-              key={thread.id}
-              role="button"
-              tabIndex={0}
-              title={name}
-              className={rowClass(selectedId === thread.id)}
-              onClick={() => select(thread.id)}
-            >
-              <Avatar alt={name} {...stringAvatar(name)} />
-              <div className={styles.rowText}>
-                <strong>{name}</strong>
-                <small>{thread.lastMessage || "No messages"}</small>
-              </div>
-              <DeleteIcon
-                fontSize="small"
+            <div key={thread.id} className={rowClass(selectedId === thread.id)}>
+              <button type="button" className={styles.rowMain} title={name} onClick={() => select(thread.id)}>
+                <Avatar alt={name} {...stringAvatar(name)} />
+                <span className={styles.rowText}>
+                  <strong>{name}</strong>
+                  <small>{thread.lastMessage || "No messages"}</small>
+                </span>
+              </button>
+              <button
+                type="button"
                 className={styles.rowAction}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDeleteId(thread.id);
-                }}
-              />
+                aria-label={`Delete ${name}`}
+                onClick={() => setDeleteId(thread.id)}
+              >
+                <DeleteIcon fontSize="small" />
+              </button>
             </div>
           );
         })}

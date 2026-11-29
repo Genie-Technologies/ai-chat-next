@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import styles from "../../styles/ChatUI.module.scss";
 import { ChatLine } from "./ChatLine";
 
@@ -19,13 +19,24 @@ const dividerLabel = (date: Date) =>
     hour12: false,
   });
 
+const validDate = (value?: string | Date) => {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
 export default function MessageList({ messages }: { messages: ChatMessage[] }) {
+  const bottomRef = useRef<HTMLDivElement>(null);
   let lastDay = "";
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages]);
 
   return (
     <div className={styles.messages}>
       {messages.map(({ id, text, mine, createdAt }) => {
-        const date = createdAt ? new Date(createdAt) : null;
+        const date = validDate(createdAt);
         const day = date?.toDateString() ?? lastDay;
         const showDivider = date !== null && day !== lastDay;
         lastDay = day;
@@ -37,6 +48,7 @@ export default function MessageList({ messages }: { messages: ChatMessage[] }) {
           </Fragment>
         );
       })}
+      <div ref={bottomRef} />
     </div>
   );
 }

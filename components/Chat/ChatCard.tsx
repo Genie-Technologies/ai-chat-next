@@ -3,7 +3,6 @@ import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { Chat } from "./Chat";
 import ChatList from "./ChatList";
 import AIChat from "./AIChat";
-import ThreadSelect from "./ThreadSelect";
 
 import styles from "../../styles/ChatUI.module.scss";
 import { User } from "../../services/UserService/User.service";
@@ -203,16 +202,7 @@ export default function ChatCard({
               onBack={() => setChatOpen(false)}
             />
           ) : (
-            <AIChat
-              onBack={() => setChatOpen(false)}
-              ThreadSelect={({ selectedThread, setThreadId }: any) => (
-                <ThreadSelect
-                  threads={threads}
-                  selectedThread={selectedThread}
-                  setThreadId={setThreadId}
-                />
-              )}
-            />
+            <AIChat threads={_threads} onBack={() => setChatOpen(false)} />
           )}
         </main>
       </div>

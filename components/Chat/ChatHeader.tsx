@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import IconButton from "@mui/material/IconButton";
 import ArrowBackIcon from "@mui/icons-material/ArrowBackIosNew";
 import styles from "../../styles/ChatUI.module.scss";
 
 type Props = {
   onBack: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 export default function ChatHeader({ onBack, children }: Props) {

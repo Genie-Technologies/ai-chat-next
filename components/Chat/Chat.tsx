@@ -4,25 +4,16 @@ import AvatarGroup from "@mui/material/AvatarGroup";
 import ChatHeader from "./ChatHeader";
 import Composer from "./Composer";
 import MessageList from "./MessageList";
-import UserService, { User } from "../../services/UserService/User.service";
-import {
-  ReceivedMessageData,
-  isEmail,
-  isMobileNumber,
-  sendEventToWindowListener,
-  stringAvatar,
-} from "../utils";
+import { User } from "../../services/UserService/User.service";
+import { Message, ReceivedMessageData, stringAvatar } from "../utils";
 import ThreadService, {
   Threads,
 } from "../../services/ThreadService/Threads.service";
-import { snackbar_message } from "../constants";
-import { Message } from "../utils";
 import { Socket } from "socket.io-client";
 import { v4 as uuidv4 } from "uuid";
 import AddChatUser from "./AddChatUser";
 
 const threadService = new ThreadService();
-const userService = new UserService();
 
 export function Chat({
   user,
@@ -43,8 +34,6 @@ export function Chat({
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
-
-  const [userFriends, setUserFriends] = useState<string[]>(user.friends ?? []);
 
   useEffect(() => {
     const getMessages = async () => {
@@ -81,22 +70,6 @@ export function Chat({
     };
   }, [socket, currentThread?.id, user.id]);
 
-  const updateFriendsList = (friends: []) => {
-    if (friends && friends.length > 0) {
-      // push the new user to the friends array if they are not already in there
-      friends.forEach((friend: User) => {
-        const fullName = `${friend.firstName} ${friend.lastName}`;
-        if (
-          !userFriends.includes(fullName) &&
-          !userFriends.includes(friend.email)
-        ) {
-          setUserFriends([...userFriends, friend.email]);
-        }
-      });
-    }
-  };
-
-  // send message to API /api/chat endpoint
   const sendMessage = async (message: string) => {
     setLoading(true);
     // Handling adding the message optimistically could be complicated.
@@ -113,21 +86,14 @@ export function Chat({
     ];
     setMessages(newMessages);
 
-    const listOfParticipants = currentThread?.participants
-      .map((participant) => {
-        if (participant.userId !== user.id) {
-          return participant.userId;
-        }
-      })
-      .filter(Boolean);
+    const listOfParticipants =
+      currentThread?.participants
+        .filter((participant) => participant.userId !== user.id)
+        .map((participant) => participant.userId) ?? [];
 
     if (currentThread) handleSendMessage(message, listOfParticipants);
     setLoading(false);
   };
-
-  
-
-  
 
   const participants =
     currentThread?.participants?.filter(

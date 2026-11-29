@@ -5,13 +5,15 @@ import { useChat } from "ai/react";
 import ChatHeader from "./ChatHeader";
 import Composer from "./Composer";
 import MessageList from "./MessageList";
+import ThreadSelect from "./ThreadSelect";
+import { Threads } from "../../services/ThreadService/Threads.service";
 
 type Props = {
-  ThreadSelect: ({ selectedThread, setThreadId }: any) => JSX.Element;
+  threads: Threads[];
   onBack: () => void;
 };
 
-export function AIChat({ ThreadSelect, onBack }: Props) {
+export function AIChat({ threads, onBack }: Props) {
   const [selectedThreadId, setThreadId] = useState("");
   const { messages, append, isLoading } = useChat({
     api: `${process.env.NEXT_PUBLIC_API_URL}/ai/chat`,
@@ -24,7 +26,7 @@ export function AIChat({ ThreadSelect, onBack }: Props) {
     <>
       <ChatHeader onBack={onBack}>
         <Avatar alt="responAI" />
-        <ThreadSelect selectedThread={selectedThreadId} setThreadId={setThreadId} />
+        <ThreadSelect threads={threads} selectedThread={selectedThreadId} setThreadId={setThreadId} />
       </ChatHeader>
       <MessageList
         messages={messages.map(({ id, content, role, createdAt }) => ({
