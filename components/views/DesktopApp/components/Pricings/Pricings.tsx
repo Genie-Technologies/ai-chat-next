@@ -8,9 +8,9 @@ import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import Link from "next/link";
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { useOpenSignup } from "../../SignupDialogContext";
+import OpenChatButton from "../../OpenChatButton";
 import {
   LandingSection,
   headlineSx,
@@ -76,9 +76,7 @@ const Pricing = (): JSX.Element => {
 
   const startButton = () =>
     user ? (
-      <Button component={Link} href="/chat" sx={pillButtonSx}>
-        Open chat
-      </Button>
+      <OpenChatButton />
     ) : (
       <Button onClick={openSignup} sx={pillButtonSx}>
         Get started

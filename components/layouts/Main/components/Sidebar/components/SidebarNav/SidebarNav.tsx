@@ -14,6 +14,10 @@ import Skeleton from "@mui/material/Skeleton";
 import { PageItem, croppedLogoSrc } from "../../../../../../utils";
 import { useOpenSignup } from "../../../../../../views/DesktopApp/SignupDialogContext";
 import {
+  OpenChatSpinner,
+  useOpenChatLoading,
+} from "../../../../../../views/DesktopApp/OpenChatButton";
+import {
   landingColors,
   landingNav,
   pillButtonSx,
@@ -34,6 +38,7 @@ interface Props {
 const SidebarNav = ({ onClose }: Props): JSX.Element => {
   const { user, isLoading } = useUser();
   const openSignup = useOpenSignup();
+  const { loading: openingChat, onClick: onOpenChat } = useOpenChatLoading();
 
   return (
     <Box sx={{ color: landingColors.ink, bgcolor: landingColors.canvas, height: "100%" }}>
@@ -74,8 +79,10 @@ const SidebarNav = ({ onClose }: Props): JSX.Element => {
                 <ListItemButton
                   component={Link}
                   href="/chat"
-                  onClick={onClose}
-                  sx={{ borderRadius: 2 }}
+                  aria-busy={openingChat}
+                  aria-label={openingChat ? "Opening chat" : undefined}
+                  onClick={onOpenChat}
+                  sx={{ borderRadius: 2, gap: 1 }}
                 >
                   <ListItemText
                     primary="Open chat"
@@ -85,6 +92,7 @@ const SidebarNav = ({ onClose }: Props): JSX.Element => {
                       color: landingColors.ink,
                     }}
                   />
+                  {openingChat && <OpenChatSpinner />}
                 </ListItemButton>
               ) : (
                 <ListItemButton
