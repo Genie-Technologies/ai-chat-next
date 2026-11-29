@@ -1,84 +1,44 @@
-import { ChatLine } from "./ChatLine";
 import { useState } from "react";
 import Avatar from "@mui/material/Avatar";
-import Card from "@mui/material/Card";
-import AIInputMessage from "./AIInputMessage";
-import List from "@mui/material/List";
-import { useTheme } from "@mui/material/styles";
-import UserService, { User } from "../../services/UserService/User.service";
-import ThreadService from "../../services/ThreadService/Threads.service";
-import { useChat } from 'ai/react';
+import { useChat } from "ai/react";
 
-import { Message } from "../utils";
-import { Grid } from "@mui/material";
+import ChatHeader from "./ChatHeader";
+import Composer from "./Composer";
+import MessageList from "./MessageList";
+import ThreadSelect from "./ThreadSelect";
+import { Threads } from "../../services/ThreadService/Threads.service";
 
-const threadService = new ThreadService();
-const userService = new UserService();
+type Props = {
+  threads: Threads[];
+  onBack: () => void;
+};
 
-export function AIChat({
-  ThreadSelect,
-}: {
-  ThreadSelect: ({ selectedThread, setSelectedThread }: any) => JSX.Element;
-}) {
-  const theme = useTheme();
+export function AIChat({ threads, onBack }: Props) {
   const [selectedThreadId, setThreadId] = useState("");
-  const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
+  const { messages, append, isLoading } = useChat({
     api: `${process.env.NEXT_PUBLIC_API_URL}/ai/chat`,
     body: {
       threadId: selectedThreadId ? selectedThreadId : null,
-    }
+    },
   });
 
   return (
-    <Card
-      elevation={0}
-      sx={{
-        height: "100%",
-        minHeight: "100vh",
-        maxHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        padding: 2,
-        overflow: "hidden",
-        borderRadius: "10px",
-        margin: "auto",
-        backgroundColor: theme.palette.background.paper,
-      }}
-    >
-      <Grid container justifyContent={"center"}>
+    <>
+      <ChatHeader onBack={onBack}>
         <Avatar alt="responAI" />
-      </Grid>
-
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          fontSize: "2rem",
-          fontWeight: "bold",
-        }}
-      >
-        <ThreadSelect selectedThread={selectedThreadId} setThreadId={setThreadId} />
-      </div>
-      <List sx={{ overflow: "auto", p: 2 }}>
-        {messages.map((message, index) => {
-          return (
-            <ChatLine
-              key={message.id}
-              message={message.content}
-              customKey={index}
-              who={message.role == "assistant" ? "other": "me"}
-            />
-          );
-        })}
-      </List>
-      <AIInputMessage
-        input={input}
-        setInput={handleInputChange}
-        sendMessage={handleSubmit}
-        loading={isLoading}
+        <ThreadSelect threads={threads} selectedThread={selectedThreadId} setThreadId={setThreadId} />
+      </ChatHeader>
+      <MessageList
+        messages={messages.map(({ id, content, role, createdAt }) => ({
+          id,
+          text: content,
+          mine: role !== "assistant",
+          createdAt,
+        }))}
       />
-    </Card>
+      <Composer onSend={(content) => append({ role: "user", content })} loading={isLoading} />
+    </>
   );
 }
 
-export default AIChat
+export default AIChat;
