@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { Theme, styled, useTheme, CSSObject } from "@mui/material/styles";
-import Card from "@mui/material/Card";
-import Link from "next/link";
-
+import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { Chat } from "./Chat";
 import ChatList from "./ChatList";
 import AIChat from "./AIChat";
+import ThreadSelect from "./ThreadSelect";
 
+import styles from "../../styles/ChatUI.module.scss";
 import { User } from "../../services/UserService/User.service";
 import ThreadService, {
   Threads,
@@ -15,93 +14,15 @@ import ThreadService, {
 import {
   ReceivedMessageData,
   grabSubsetOfMessage,
-  croppedLogoSrc,
 } from "../utils";
 
 const threadService = new ThreadService();
 
-import MuiAppBar, { AppBarProps as MuiAppBarProps } from "@mui/material/AppBar";
-import MuiDrawer from "@mui/material/Drawer";
-import CssBaseline from "@mui/material/CssBaseline";
-import IconButton from "@mui/material/IconButton";
-import MenuIcon from "@mui/icons-material/Menu";
-import Box from "@mui/material/Box";
-import Divider from "@mui/material/Divider";
-import ThreadSelect from "./ThreadSelect";
-
-const drawerWidth = 340;
-
-const openedMixin = (theme: Theme): CSSObject => ({
-  width: drawerWidth,
-  transition: theme.transitions.create("width", {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.enteringScreen,
-  }),
-  overflowX: "hidden",
-  backgroundColor: theme.palette.background.default,
+// The chat surface is always light, independent of the app-wide dark theme.
+const chatTheme = createTheme({
+  palette: { mode: "light" },
+  typography: { fontFamily: '"Inter", sans-serif' },
 });
-
-const closedMixin = (theme: Theme): CSSObject => ({
-  transition: theme.transitions.create("width", {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-  overflow: "hidden",
-  backgroundColor: theme.palette.background.default,
-  width: `calc(${theme.spacing(7)} + 1px)`,
-  [theme.breakpoints.up("sm")]: {
-    width: `calc(${theme.spacing(8)} + 1px)`,
-  },
-});
-
-const DrawerHeader = styled("div")(({ theme }) => ({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "flex-end",
-  padding: theme.spacing(0, 1),
-  backgroundColor: theme.palette.background.default,
-  // necessary for content to be below app bar
-  ...theme.mixins.toolbar,
-}));
-
-interface AppBarProps extends MuiAppBarProps {
-  open?: boolean;
-}
-
-const AppBar = styled(MuiAppBar, {
-  shouldForwardProp: (prop) => prop !== "open",
-})<AppBarProps>(({ theme, open }) => ({
-  zIndex: theme.zIndex.drawer + 1,
-  transition: theme.transitions.create(["width", "margin"], {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-  ...(open && {
-    marginLeft: drawerWidth,
-    width: `calc(100% - ${drawerWidth}px)`,
-    transition: theme.transitions.create(["width", "margin"], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-  }),
-}));
-
-const Drawer = styled(MuiDrawer, {
-  shouldForwardProp: (prop) => prop !== "open",
-})(({ theme, open }) => ({
-  width: drawerWidth,
-  flexShrink: 0,
-  whiteSpace: "nowrap",
-  boxSizing: "border-box",
-  ...(open && {
-    ...openedMixin(theme),
-    "& .MuiDrawer-paper": openedMixin(theme),
-  }),
-  ...(!open && {
-    ...closedMixin(theme),
-    "& .MuiDrawer-paper": closedMixin(theme),
-  }),
-}));
 
 export default function ChatCard({
   user,
@@ -113,18 +34,12 @@ export default function ChatCard({
   threads: Threads[];
   socket: any;
 }) {
-  const theme = useTheme();
-
-  const [openDrawer, setOpenDrawer] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
   const [connectedWS, setConnectedWS] = useState<any>(null);
   const [_threads, setThreads] = useState<Threads[]>(
     threads && threads.length > 0 ? threads : []
   );
   const [currentThread, setCurrentThread] = useState<Threads | null>(null);
-
-  const handleDrawerOpenOrClose = () => {
-    setOpenDrawer(!openDrawer);
-  };
 
   useEffect(() => {
     function onConnect() {
@@ -267,57 +182,16 @@ export default function ChatCard({
   };
 
   return (
-    <Card>
-      <Box sx={{ display: "flex" }}>
-        <CssBaseline />
-        <Drawer
-          variant="permanent"
-          open={openDrawer}
-          anchor="left"
-          ModalProps={{
-            keepMounted: true, // Better open performance on mobile.
-          }}
-        >
-          <DrawerHeader>
-            {openDrawer ? (
-              <Box
-                display={"flex"}
-                title="ResponAi"
-                width={{ xs: 70 }}
-                sx={{ marginRight: "auto" }}
-              >
-                <Link href={"/"} style={{ textDecoration: "none" }}>
-                  <Box
-                    component={"img"}
-                    src={croppedLogoSrc}
-                    height={1}
-                    width={100}
-                  />
-                </Link>
-              </Box>
-            ) : null}
-
-            <IconButton onClick={handleDrawerOpenOrClose}>
-              <MenuIcon />
-            </IconButton>
-          </DrawerHeader>
-          <Divider />
-          <ChatList
-            threads={_threads}
-            currentThread={currentThread}
-            user={user}
-            setCurrentThread={onSetCurrentThread}
-            openDrawer={openDrawer}
-            setThreads={setThreads}
-          />
-        </Drawer>
-        <Box
-          component="main"
-          sx={{
-            flexGrow: 1,
-            backgroundColor: theme.palette.background.default,
-          }}
-        >
+    <ThemeProvider theme={chatTheme}>
+      <div className={styles.root} data-chat-open={chatOpen}>
+        <ChatList
+          threads={_threads}
+          user={user}
+          setCurrentThread={onSetCurrentThread}
+          setThreads={setThreads}
+          onOpen={() => setChatOpen(true)}
+        />
+        <main className={styles.panel}>
           {currentThread ? (
             <Chat
               user={user}
@@ -326,9 +200,11 @@ export default function ChatCard({
               setThreads={setThreads}
               socket={socket}
               setCurrentThread={setCurrentThread}
+              onBack={() => setChatOpen(false)}
             />
           ) : (
             <AIChat
+              onBack={() => setChatOpen(false)}
               ThreadSelect={({ selectedThread, setThreadId }: any) => (
                 <ThreadSelect
                   threads={threads}
@@ -338,8 +214,8 @@ export default function ChatCard({
               )}
             />
           )}
-        </Box>
-      </Box>
-    </Card>
+        </main>
+      </div>
+    </ThemeProvider>
   );
 }

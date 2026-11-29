@@ -1,12 +1,9 @@
-import { ChatLine } from "./ChatLine";
 import { useEffect, useState } from "react";
 import Avatar from "@mui/material/Avatar";
-import Card from "@mui/material/Card";
-import InputMessage from "./InputMessage";
-import List from "@mui/material/List";
-import Autocomplete from "@mui/material/Autocomplete";
-import { useTheme } from "@mui/material/styles";
-import { AvatarGroup, Paper, TextField } from "@mui/material";
+import AvatarGroup from "@mui/material/AvatarGroup";
+import ChatHeader from "./ChatHeader";
+import Composer from "./Composer";
+import MessageList from "./MessageList";
 import UserService, { User } from "../../services/UserService/User.service";
 import {
   ReceivedMessageData,
@@ -33,7 +30,8 @@ export function Chat({
   currentThread,
   setThreads,
   socket,
-  setCurrentThread
+  setCurrentThread,
+  onBack,
 }: {
   user: User;
   handleSendMessage: Function;
@@ -41,10 +39,9 @@ export function Chat({
   setThreads: Function;
   socket: Socket;
   setCurrentThread: Function;
+  onBack: () => void;
 }) {
-  const theme = useTheme();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
 
   const [userFriends, setUserFriends] = useState<string[]>(user.friends ?? []);
@@ -132,81 +129,45 @@ export function Chat({
 
   
 
-  return (
-    <Card
-      elevation={0}
-      sx={{
-        height: "100%",
-        minHeight: "100vh",
-        maxHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        padding: 2,
-        overflow: "hidden",
-        borderRadius: "10px",
-        margin: "auto",
-        backgroundColor: theme.palette.background.paper,
-      }}
-    >
-      <>
-        <Paper
-          elevation={0}
-          sx={{
-            borderRadius: "10px",
-            display: "fixed",
-            top: 0,
-            justifyContent: "center",
-            width: "max-content",
-            margin: "10px auto",
-          }}
-        >
-          {currentThread?.participants &&
-          currentThread?.participants?.length > 0 ? (
-            <AvatarGroup sx={{ backgroundColor: theme.palette.background.paper}}>
-              {currentThread.participants
-                .filter((participant) => participant.userId !== user.email)
-                .map((participant) => {
-                  if (participant.userId !== user.id) {
-                    return (
-                      <Avatar
-                        key={participant.userId}
-                        alt={participant.firstName}
-                        {...stringAvatar(participant.userId)}
-                      />
-                    );
-                  }
-                })}
-            </AvatarGroup>
-          ) : (
-            <Avatar alt="responAI" />
-          )}
-        </Paper>
+  const participants =
+    currentThread?.participants?.filter(
+      (participant) => participant.userId !== user.id
+    ) ?? [];
 
-        {/* Original code for this is with phone number lookup is stored in Notion Project QuickNotes */}
-      {currentThread?.participants && currentThread.participants?.length < 1 && (
-        <AddChatUser threadId={currentThread.id} setThreads={setThreads} userId={user.id} setCurrentThread={setCurrentThread} />
+  return (
+    <>
+      <ChatHeader onBack={onBack}>
+        <AvatarGroup max={3}>
+          {participants.map((participant) => (
+            <Avatar
+              key={participant.userId}
+              alt={participant.firstName}
+              {...stringAvatar(`${participant.firstName} ${participant.lastName}`)}
+            />
+          ))}
+        </AvatarGroup>
+        <span>{currentThread?.threadName}</span>
+      </ChatHeader>
+
+      {/* Original code for this is with phone number lookup is stored in Notion Project QuickNotes */}
+      {currentThread?.participants && currentThread.participants.length < 1 && (
+        <AddChatUser
+          threadId={currentThread.id}
+          setThreads={setThreads}
+          userId={user.id}
+          setCurrentThread={setCurrentThread}
+        />
       )}
 
-        <List sx={{ overflow: "auto", p: 2, marginTop: "auto" }}>
-          {messages.map((message, index) => {
-            return (
-              <ChatLine
-                key={index}
-                message={message.message}
-                customKey={index}
-                who={message.senderId === user.id ? "me" : "other"}
-              />
-            );
-          })}
-        </List>
-        <InputMessage
-          input={input}
-          setInput={setInput}
-          sendMessage={sendMessage}
-          loading={loading}
-          threadId={currentThread?.id}
-        />
-      </>
-    </Card>
+      <MessageList
+        messages={messages.map((m) => ({
+          id: m.id,
+          text: m.message,
+          mine: m.senderId === user.id,
+          createdAt: m.createdAt,
+        }))}
+      />
+      <Composer onSend={sendMessage} loading={loading} />
+    </>
   );
 }
