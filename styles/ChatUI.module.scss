@@ -2,12 +2,12 @@ $mobile: 767px;
 
 .root {
   --backdrop:
-    radial-gradient(circle at 120px 40px, rgba(255, 255, 255, 0.28), transparent 320px),
-    linear-gradient(180deg, #9a9a9a 0%, #4a4a4a 100%);
-  --glass: linear-gradient(180deg, rgba(96, 96, 96, 0.55) 0%, rgba(42, 42, 42, 0.55) 100%);
-  --glass-edge: rgba(255, 255, 255, 0.2);
-  --row-active: rgba(255, 255, 255, 0.18);
-  --muted: rgba(255, 255, 255, 0.65);
+    radial-gradient(circle at 120px 40px, rgba(255, 255, 255, 0.85), transparent 320px),
+    linear-gradient(180deg, #f2f2f2 0%, #c4c4c4 100%);
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(170, 170, 170, 0.45) 100%);
+  --glass-edge: rgba(0, 0, 0, 0.1);
+  --row-active: rgba(0, 0, 0, 0.08);
+  --muted: rgba(0, 0, 0, 0.55);
   --panel-bg: #fafafa;
   --bubble-me: #4cc764;
   --bubble-them: #1f5df5;
@@ -27,7 +27,7 @@ $mobile: 767px;
   flex-direction: column;
   padding: 16px 12px;
   overflow: hidden;
-  color: #fff;
+  color: #1f1f1f;
   background: var(--glass);
   border-right: 1px solid var(--glass-edge);
   backdrop-filter: blur(28px) saturate(150%);
@@ -114,15 +114,15 @@ $mobile: 767px;
   gap: 8px;
   margin-top: 8px;
   padding: 10px 12px;
-  color: #fff;
+  color: #1f1f1f;
   font-size: 0.875rem;
   text-decoration: none;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 12px;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.8);
   }
 }
 
