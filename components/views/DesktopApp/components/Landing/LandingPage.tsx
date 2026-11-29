@@ -4,9 +4,9 @@ import React from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { useOpenSignup } from "../../SignupDialogContext";
+import OpenChatButton from "../../OpenChatButton";
 import {
   LandingSection,
   headlineSx,
@@ -86,9 +86,7 @@ const Landing = (): JSX.Element => {
       </Typography>
 
       {user ? (
-        <Button component={Link} href="/chat" sx={pillButtonSx}>
-          Open chat
-        </Button>
+        <OpenChatButton />
       ) : (
         <Button onClick={openSignup} sx={pillButtonSx}>
           Get started

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { croppedLogoSrc } from "../../../../utils";
 import { useOpenSignup } from "../../../../views/DesktopApp/SignupDialogContext";
+import OpenChatButton from "../../../../views/DesktopApp/OpenChatButton";
 import { landingColors, navLinkSx, pillButtonSx } from "../../../../views/DesktopApp/landingStyles";
 
 const Footer = (): JSX.Element => {
@@ -37,9 +38,7 @@ const Footer = (): JSX.Element => {
             How it works
           </Box>
           {isLoading ? null : user ? (
-            <Button component={Link} href="/chat" sx={{ ...pillButtonSx, minHeight: 40, py: 0.75 }}>
-              Open chat
-            </Button>
+            <OpenChatButton sx={{ minHeight: 40, py: 0.75 }} />
           ) : (
             <Button onClick={openSignup} sx={{ ...pillButtonSx, minHeight: 40, py: 0.75 }}>
               Get started

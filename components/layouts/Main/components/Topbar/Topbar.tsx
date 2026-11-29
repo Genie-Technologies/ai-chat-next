@@ -11,6 +11,7 @@ import { Skeleton } from "@mui/material";
 
 import { PageItem, croppedLogoSrc } from "../../../../utils";
 import { useOpenSignup } from "../../../../views/DesktopApp/SignupDialogContext";
+import OpenChatButton from "../../../../views/DesktopApp/OpenChatButton";
 import {
   landingColors,
   landingNav,
@@ -82,9 +83,7 @@ const Topbar = ({ onSidebarOpen }: Props): JSX.Element => {
             sx={{ bgcolor: "rgba(20,20,20,0.08)", borderRadius: 999 }}
           />
         ) : user ? (
-          <Button component={Link} href="/chat" sx={{ ...pillButtonSx, px: 2.5 }}>
-            Open chat
-          </Button>
+          <OpenChatButton sx={{ px: 2.5 }} />
         ) : (
           <>
             <Button
